@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pour Knight</string>
+    <string name="title_activity_main">Pour Knight</string>
+    <string name="package_name">io.github.leejykw.pourknight</string>
+    <string name="custom_url_scheme">io.github.leejykw.pourknight</string>
+</resources>
