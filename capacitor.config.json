@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.leejykw.pourknight",
+  "appName": "Pour Knight",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0e0f1a"
+  }
+}

@@ -2,6 +2,7 @@
 
 html, body {
   margin: 0;
+  overflow-x: clip;
   height: 100%;
   background: #0e0f1a;
   overflow: hidden;
@@ -156,14 +157,18 @@ html, body {
   left: 50%;
   top: calc(var(--u) * 32);
   transform: translate(-50%, calc(var(--u) * -6));
-  max-width: 90%;
+  max-width: 86%;
+  width: max-content;
+  box-sizing: border-box;
+  text-align: center;
   padding: calc(var(--u) * 2) calc(var(--u) * 5);
   background: rgba(26, 28, 44, 0.92);
   border: var(--u) solid #566c86;
   font-family: "Galmuri11", "Galmuri9", "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-weight: bold;
   font-size: max(13px, calc(var(--u) * 5.4));
-  white-space: nowrap;
+  white-space: normal;
+  word-break: keep-all;
   pointer-events: none;
   opacity: 0;
   transition: opacity .2s, transform .2s;
@@ -254,3 +259,25 @@ html, body {
 .card .stars { color: #ffcd75; font-size: max(12px, calc(var(--u) * 4.32)); letter-spacing: calc(var(--u) * 0.5); }
 .card .btn { margin: 0; padding: calc(var(--u) * 1.5) calc(var(--u) * 2); width: 100%; font-size: max(13px, calc(var(--u) * 5.18)); }
 .card .btn img { width: calc(var(--u) * 5); height: calc(var(--u) * 5); vertical-align: middle; margin-right: calc(var(--u) * 1); }
+
+/* ---------- app only: bottom strip (banner sits on it; logo after the premium purchase) ---------- */
+#adbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: env(safe-area-inset-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0e0f1a;
+  border-top: 2px solid #1a1c2c;
+  box-sizing: border-box;
+  z-index: 1;
+  pointer-events: none;
+}
+#adbar img { height: 45%; image-rendering: pixelated; image-rendering: crisp-edges; opacity: 0.9; }
+
+/* ---------- premium pack ---------- */
+.btn.gold { background: #ffcd75; color: #1a1c2c; box-shadow: inset 0 calc(var(--u) * -2) 0 #f4b41b; }
+.premium-list div { margin: calc(var(--u) * 1) 0; }
+.premium-owned { color: #ffcd75; }

@@ -106,6 +106,7 @@ function showTitle() {
       <button class="btn small" data-act="records">기록·업적</button>
       <button class="btn small" data-act="help">도움말</button><br>
       ${soundButtons()}
+      ${premiumButtonHTML()}
       <p class="best">최고 WAVE ${META.best || '-'} · ${gemI()} ${META.gems}</p>
       ${run ? '<p class="stats">새로 시작하면 저장된 게임은 사라집니다</p>' : ''}
     </div>`);
@@ -318,8 +319,36 @@ function showPause() {
       <button class="btn big" data-act="resume">계속하기</button><br>
       ${soundButtons()}
       <button class="btn small" data-act="help">도움말</button><br>
+      ${premiumButtonHTML()}
       <button class="btn small pink" data-act="abandon">${abandonArmed ? '정말 포기할까요? (한 번 더)' : '포기하기'}</button>
     </div>`);
+}
+
+// ---------------------------------------------------------------- premium (app only)
+let premiumFrom = 'title';
+function premiumButtonHTML() {
+  if (typeof isApp !== 'function' || !isApp()) return '';
+  if (premiumOwned()) return '<p class="stats premium-owned">2배속과 광고 제거를 이용하고 있어요</p>';
+  return `<button class="btn gold" data-act="premium">2배속 · 광고 제거 ${PREMIUM.price}</button><br>`;
+}
+
+function showPremium(from = 'title', anim = true) {
+  premiumFrom = from;
+  const owned = premiumOwned();
+  showOverlay(`
+    <div class="panel" data-premium-screen>
+      <h2>2배속 + 광고 제거</h2>
+      <div class="howto premium-list">
+        <div>• 게임을 <b>2배 빠르게</b> 진행할 수 있어요.</div>
+        <div>• 판이 끝날 때 나오는 광고와 <b>하단 배너</b>가 사라져요.</div>
+        <div>• 한 번 구매하면 계속 유지되고, 다시 설치해도 복원할 수 있어요.</div>
+      </div>
+      ${owned
+        ? '<p class="ok">이미 구매했어요. 감사합니다!</p>'
+        : `<button class="btn big gold" data-act="buyPremium">${PREMIUM.price} 구매하기</button><br>`}
+      <button class="btn small" data-act="restorePremium">구매 복원</button>
+      <button class="btn small" data-act="premiumBack">돌아가기</button>
+    </div>`, anim);
 }
 
 function showGameOver() {
@@ -466,6 +495,22 @@ overlay.addEventListener('click', e => {
       SFX.play('click');
       S.paused = false;
       hideOverlay();
+      break;
+    case 'premium':
+      SFX.play('click');
+      showPremium(S && S.paused ? 'pause' : 'title');
+      break;
+    case 'buyPremium':
+      SFX.play('click');
+      buyPremium();
+      break;
+    case 'restorePremium':
+      SFX.play('click');
+      restorePremium();
+      break;
+    case 'premiumBack':
+      SFX.play('click');
+      if (premiumFrom === 'pause' && S && S.paused) showPause(); else goTitle();
       break;
     case 'abandon':
       if (!abandonArmed) { abandonArmed = true; showPause(); return; }

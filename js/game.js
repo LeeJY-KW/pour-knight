@@ -45,6 +45,10 @@ function ready(key, sec) {
   return true;
 }
 
+// seconds the cup takes to fill back up; 빠른 재장전 shortens it
+const RELOAD_BASE = 4;
+function reloadTime() { return RELOAD_BASE * [1, 0.7, 0.45][Math.min(2, S.quickReload || 0)]; }
+
 // Bonus balls from skills never go into the cup (that let you pour forever).
 // They fly to the top of the pit and drop by themselves as "bonus" balls,
 // which the cup reload ignores and which can't retrigger ball-return skills.
@@ -171,6 +175,7 @@ function startWave() {
   w.queue = buildWave(S.wave, diffOf().count, S.diff);
   w.total = w.queue.length; w.killed = 0; w.waveT = 0; w.ammo = 0;
   w.cupBalls = S.cupSize; w.refillT = 0; w.fireT = 0; w.pourAcc = 0; clearElemAmmo();
+  w.reloading = false; w.reloadT = 0;
   S.state = 'play'; S.hitThisWave = false;
   S.barrierLeft = S.barrier; w.smiteT = 0; w.rainT = 0; w.infT = 0; w.ballFx.length = 0; w.cd = {};
   w.dropQueue = 0; w.dropAcc = 0;
@@ -306,7 +311,7 @@ function update(dt) {
   if (input.keyR) w.cupTX += 190 * dt;
   w.cupTX = clamp(w.cupTX, WALL_L + 9, WALL_R - 9);
   w.cupX += (w.cupTX - w.cupX) * Math.min(1, dt * 16);
-  const wantPour = playing && (input.down || input.keyPour) && w.cupBalls > 0;
+  const wantPour = playing && !w.reloading && (input.down || input.keyPour) && w.cupBalls > 0;
   w.tilt += ((wantPour ? 1.9 : 0) - w.tilt) * Math.min(1, dt * 14);
   if (wantPour && w.tilt > 1.1) {
     w.pourAcc += dt * 18 * S.pourMul;
@@ -328,18 +333,28 @@ function update(dt) {
   if (playing) {
     w.waveT += dt;
     while (w.queue.length && w.queue[0].t <= w.waveT) spawnEnemy(w.queue.shift().type);
-    // Reload only looks at the cup's own balls: bonus drops and balls held on a weight lock don't count.
-    // Normally we also wait for the ammo to run out, but never longer than 2.5s once the pit is clear.
-    const cupBallsLeft = w.balls.some(b => !b.bonus && !b.holdGate);
-    if (w.cupBalls === 0 && !cupBallsLeft) {
-      w.refillT += dt;
-      const wait = w.ammo <= 0 ? (S.quickReload ? 0.15 : 0.8) : 2.5;
-      if (w.refillT > wait) {
-        w.cupBalls = Math.round(S.cupSize * (1 + 0.2 * S.quickReload)); w.refillT = 0;
+    // Reload starts once the cup is empty and its own balls have all landed (bonus drops and balls
+    // held on a weight lock don't count). The cup then fills up over a few seconds and can't pour
+    // until it is full, so reloading is a real pause instead of an instant refill.
+    if (w.reloading) {
+      w.reloadT += dt;
+      w.cupBalls = Math.floor(w.reloadTarget * Math.min(1, w.reloadT / w.reloadDur));
+      if (w.reloadT >= w.reloadDur) {
+        w.reloading = false;
+        w.cupBalls = w.reloadTarget;
         if (S.nova) novaBlast();
         if (S.overcharge) w.goldPour = Math.round(w.cupBalls * 0.15 * S.overcharge);
-        addPop(w.cupX, CUP_Y - 18, 'RELOAD', '#73eff7', 0.9, 2);
+        w.cupBump = 0.15;
         SFX.play('reload');
+      }
+    } else if (w.cupBalls === 0 && !w.balls.some(b => !b.bonus && !b.holdGate)) {
+      w.refillT += dt;
+      if (w.refillT > 0.3) {
+        w.refillT = 0;
+        w.reloading = true; w.reloadT = 0;
+        w.reloadDur = reloadTime();
+        w.reloadTarget = Math.round(S.cupSize * (1 + 0.2 * S.quickReload));
+        addPop(w.cupX, CUP_Y - 18, 'RELOAD', '#73eff7', 0.9, 2);
       }
     } else w.refillT = 0;
     if (S.ballRain) {
@@ -425,6 +440,7 @@ function endRun() {
   saveMeta();
   checkCostumes();
   showGameOver();
+  onRunEnded(); // app: maybe show an interstitial (paced in ads.js)
 }
 
 // ---------------------------------------------------------------- moving structures
@@ -1857,9 +1873,15 @@ function drawCup() {
   ctx.drawImage(SPR.cup, -7, -6);
   ctx.restore();
   if (S) {
-    const empty = w.cupBalls === 0;
+    const empty = w.cupBalls === 0 && !w.reloading;
     const txt = empty ? (Math.floor(w.t * 4) % 2 ? '...' : '') : fmt(w.cupBalls);
-    if (txt) drawText(ctx, txt, cx - 11, CUP_Y - 5, empty ? '#94b0c2' : '#f4f4f4', 2, 'right');
+    if (txt) drawText(ctx, txt, cx - 11, CUP_Y - 5, empty || w.reloading ? '#94b0c2' : '#f4f4f4', 2, 'right');
+    if (w.reloading) { // fill gauge under the cup while it refills
+      const k = Math.min(1, w.reloadT / w.reloadDur);
+      ctx.fillStyle = '#1a1c2c'; ctx.fillRect(cx - 10, CUP_Y + 9, 20, 4);
+      ctx.fillStyle = '#257179'; ctx.fillRect(cx - 9, CUP_Y + 10, 18, 2);
+      ctx.fillStyle = '#73eff7'; ctx.fillRect(cx - 9, CUP_Y + 10, Math.round(18 * k), 2);
+    }
   }
 }
 
@@ -1908,7 +1930,14 @@ function drawHUD() {
   ctx.drawImage(SPR.coin5, W - 13, bump ? 5 : 6, 10, 10);
   drawText(ctx, fmt(S.coins), W - 16, 6, bump ? '#f4f4f4' : '#ffcd75', 2, 'right', null);
   if (S.state === 'play' || S.state === 'cleared') {
-    drawButton(BTN_SPEED, 'x' + META.speed, META.speed > 1);
+    const unlocked = speedUnlocked();
+    drawButton(BTN_SPEED, unlocked ? 'x' + META.speed : 'x2', unlocked && META.speed > 1);
+    if (!unlocked) { // small padlock: 2x speed comes with the premium pack in the app
+      const lx = BTN_SPEED.x + BTN_SPEED.w - 6, ly = BTN_SPEED.y - 2;
+      ctx.fillStyle = '#1a1c2c'; ctx.fillRect(lx - 1, ly + 1, 7, 6);
+      ctx.fillStyle = '#ffcd75'; ctx.fillRect(lx, ly + 3, 5, 3);
+      ctx.fillStyle = '#94b0c2'; ctx.fillRect(lx + 1, ly + 1, 3, 1); ctx.fillRect(lx + 1, ly + 1, 1, 2); ctx.fillRect(lx + 3, ly + 1, 1, 2);
+    }
     drawButton(BTN_PAUSE, 'II', false);
   }
   let bx = 4;

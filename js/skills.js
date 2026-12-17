@@ -54,7 +54,7 @@ const SKILLS = [
     apply: s => { s.cupSize += 10; } },
   { id: 'pour', icon: 'bolt', name: '빠른 손목', desc: '붓는 속도가 40% 빨라집니다.', cost: 15, rarity: 1, max: 5,
     apply: s => { s.pourMul += 0.4; } },
-  { id: 'quickReload', icon: 'reload', name: '빠른 재장전', desc: '컵이 비면 바로 다시 차고, 구슬이 20% 더 들어갑니다.', cost: 25, rarity: 1, max: 2,
+  { id: 'quickReload', icon: 'reload', name: '빠른 재장전', desc: '컵이 다시 차는 시간이 30% 줄고, 구슬이 20% 더 들어갑니다.', cost: 25, rarity: 1, max: 2,
     apply: s => { s.quickReload += 1; } },
   { id: 'twin', icon: 'twin', name: '쌍둥이 구슬', desc: '15% 확률로 구슬이 두 개씩 나옵니다.', cost: 30, rarity: 2, max: 4,
     apply: s => { s.twin += 1; } },
