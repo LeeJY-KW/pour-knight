@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Play Console > Play Games Services > Configuration: the numeric project id.
+         Leave the zeros to keep Play Games turned off (the app runs fine without it). -->
+    <string name="game_services_project_id" translatable="false">0000000000</string>
+</resources>

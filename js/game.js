@@ -441,6 +441,7 @@ function endRun() {
   checkCostumes();
   showGameOver();
   onRunEnded(); // app: maybe show an interstitial (paced in ads.js)
+  pgsRunEnded(); // app: Play Games leaderboard
 }
 
 // ---------------------------------------------------------------- moving structures

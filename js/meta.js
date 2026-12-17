@@ -21,6 +21,7 @@ function loadMeta() {
 
 function saveMeta() {
   try { localStorage.setItem(META_KEY, JSON.stringify(META)); } catch (e) { /* storage unavailable */ }
+  if (typeof scheduleCloudSave === 'function') scheduleCloudSave(); // app: Play Games cloud save
 }
 
 function metaLv(id) { return (META.up && META.up[id]) || 0; }
@@ -68,6 +69,7 @@ function unlock(id) {
   META.ach[id] = 1;
   META.gems += a.gems;
   saveMeta();
+  if (typeof pgsUnlock === 'function') pgsUnlock(id);
   toast(`업적 달성! ${a.name}  +${a.gems} 보석`, '#ffcd75');
   SFX.play('achieve');
   checkCostumes();

@@ -281,3 +281,9 @@ html, body {
 .btn.gold { background: #ffcd75; color: #1a1c2c; box-shadow: inset 0 calc(var(--u) * -2) 0 #f4b41b; }
 .premium-list div { margin: calc(var(--u) * 1) 0; }
 .premium-owned { color: #ffcd75; }
+
+/* ---------- app only: Google Play Games ---------- */
+.pgs-box { margin: calc(var(--u) * 2) 0; }
+.pgs-box .stats { margin-bottom: calc(var(--u) * 1.5); }
+.cloud-pick { text-align: left; margin: calc(var(--u) * 2) 0; }
+.cloud-pick div { margin: calc(var(--u) * 0.8) 0; }
