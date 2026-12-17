@@ -235,20 +235,21 @@ function nextGoalHTML() {
   return lines.length ? `<div class="howto goals"><div><b>다음 목표</b></div>${lines.map(l => `<div>• ${l}</div>`).join('')}</div>` : '';
 }
 
-function showRecords() {
+function showRecords(anim = true) {
   const done = ACHS.filter(a => META.ach[a.id]).length;
   const achs = ACHS.map(a => `<div class="row ach ${META.ach[a.id] ? 'done' : ''}">
       <div class="rtext"><b>${META.ach[a.id] ? '★' : '☆'} ${a.name}</b><br><span class="rdesc">${a.desc}</span></div>
       <span class="reward">${gemI()}${a.gems}</span></div>`).join('');
   showOverlay(`
-    <div class="panel">
+    <div class="panel" data-records-screen>
       <h2>기록</h2>
       <p>최고 WAVE <b style="color:#ffcd75">${META.best || '-'}</b> · 플레이 ${META.runs}회</p>
       <p>누적 처치 ${META.kills.toLocaleString()} · 보스 ${META.bosses}</p>
       <h3>업적 ${done}/${ACHS.length}</h3>
+      ${playGamesHTML()}
       <div class="list">${achs}</div>
       <button class="btn" data-act="title">돌아가기</button>
-    </div>`);
+    </div>`, anim);
 }
 
 // ---------------------------------------------------------------- shop
@@ -376,6 +377,7 @@ function goTitle() {
   world.layoutIdx = 0;
   resetWorld(1);
   showTitle();
+  maybeShowCloudChoice();
 }
 
 function continueRun() {
@@ -420,6 +422,11 @@ overlay.addEventListener('click', e => {
     case 'title': SFX.play('click'); if (S && S.state === 'over') S = null; if (S && S.paused) showPause(); else goTitle(); break;
     case 'camp': SFX.play('click'); S = null; showCamp(); break;
     case 'records': SFX.play('click'); showRecords(); break;
+    case 'pgsSignIn': SFX.play('click'); signInPlayGames(); break;
+    case 'pgsAch': SFX.play('click'); pgsShow('ach'); break;
+    case 'pgsBoard': SFX.play('click'); pgsShow('board'); break;
+    case 'cloudUseCloud': SFX.play('click'); adoptCloud(PGS.conflict, true); break;
+    case 'cloudKeepLocal': SFX.play('click'); keepLocalOverCloud(); break;
     case 'help': SFX.play('click'); showHelp(); break;
     case 'music':
       MUSIC.setEnabled(!MUSIC.enabled); META.music = MUSIC.enabled; saveMeta();

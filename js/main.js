@@ -108,6 +108,7 @@ resize();
 window.addEventListener('resize', resize);
 showTitle();
 requestAnimationFrame(frame);
-// Android app only: banner/interstitial ads and the premium pack (no-ops on the website)
+// Android app only: ads, the premium pack and Google Play Games (no-ops on the website)
 initAds();
 initStore();
+initPlayGames();
